@@ -1,0 +1,30 @@
+{
+  "$schema": "../manifest.schema.json",
+  "name": "android",
+  "publisher": "ster-software",
+  "displayName": "Android",
+  "version": "0.1.0",
+  "description": "Android-apps (Gradle en Expo) bouwen, starten, testen en bundelen, logcat, en een eigen Android-emulator in Stellar Studio.",
+  "icon": "icon.png",
+  "repository": "Ster-Software/stellar-android",
+  "main": "main.mjs",
+  "mcp": "mcp.mjs",
+  "engines": { "stellar": ">=2.0.4" },
+  "activation": ["onSidebar", "onPanel:emulator", "onCommand:android.emulator", "onCommand:android.emulatorShutdown", "onCommand:android.buildInChat"],
+  "when": { "projectFiles": ["**/build.gradle", "**/build.gradle.kts", "**/settings.gradle", "**/settings.gradle.kts", "**/eas.json"] },
+  "permissions": ["processes", "network", "files"],
+  "activityBar": { "title": "Android" },
+  "panels": [{ "id": "emulator", "title": "%emulator%" }],
+  "commands": [
+    { "id": "android.emulator", "title": "%commandEmulator%", "icon": "Smartphone" },
+    { "id": "android.emulatorShutdown", "title": "%commandShutdown%", "icon": "Stop" },
+    { "id": "android.buildInChat", "title": "%commandBuildInChat%", "icon": "Hammer" }
+  ],
+  "automations": {
+    "triggers": [{ "id": "action-done", "label": "%trigger.actionDone%", "when": "%trigger.actionDoneWhen%", "icon": "Hammer",
+      "fields": { "actie": "build, run, test, clean of bundle", "module": "de module", "uitslag": "gelukt of mislukt", "exitcode": "de exitcode" } }]
+  },
+  "chat": {
+    "slashCommands": [{ "name": "android-build", "command": "android.buildInChat", "description": "%slashBuild%", "argumentHint": "module" }]
+  }
+}
