@@ -1,12 +1,11 @@
 // One of Stellar's Android emulators, headless, in a panel of its own (panels.open with instance and props { avd }):
-// its live screen (DeviceScreen from Stellar), touches and typing passed on, Back, Home, Overview and Power under it,
+// its live screen (DeviceScreen from Stellar, in its case with side buttons), touches and typing passed on, Back, Home, Overview and Power under it,
 // and its logcat beside it. The emulators run in the extension's own process, the same for every window.
 import { useEffect, useState } from 'react';
 import { useExtension, usePanelEvent, usePanelState, useStellar, useSubtitle, useT } from 'stellar';
 import { Button, DeviceScreen, Empty, Icon, IconButton, ListRow, Resizer } from 'stellar/ui';
 import { call, isLive, sayGoodbye, setBridge, streamUrl, useEmulator } from '../../shared/api.js';
 import { keyFor } from './keys.js';
-import { screenShape } from './shape.js';
 import { kindIcon } from '../../shared/kinds.js';
 import { Logcat } from './Logcat.jsx';
 import { ErrorBar, PlayOverlay } from './Overlay.jsx';
@@ -19,7 +18,12 @@ export { NewEmulator };
 const LOGCAT_WIDTH = 420;
 const LOGCAT_MIN = 240;
 /** A Pixel 8 in pixels, until the emulator's own size is known. */
-const DEFAULT_SCREEN = { width: 1080, height: 2400 };
+const DEFAULT_SCREEN = { width: 1080, height: 2400, density: 420 };
+/** DeviceScreen's device per kind of emulator (Android Studio's categories); a car or desktop a plain bezel. */
+const DEVICE_OF = { phone: 'android', legacy: 'android', tablet: 'tablet', wear: 'watch', tv: 'tv' };
+/** The emulator's key for a side button of DeviceScreen's case. */
+const SIDE_KEY = { power: 'Power', volumeUp: 'AudioVolumeUp', volumeDown: 'AudioVolumeDown' };
+
 const BUTTONS = [
   { key: 'GoBack', icon: 'ArrowLeft', label: 'emu.back' },
   { key: 'GoHome', icon: 'Circle', label: 'emu.home' },
@@ -55,7 +59,7 @@ function NoneChosen() {
   useEffect(() => { extension.call('bridge').then(setBridge, (e) => setError(e.message)); }, [extension]);
   const { status } = useEmulator();
   if (!status) return error ? <Empty>{error}</Empty> : null;
-  if (!status.ready) return <Missing status={status} />;
+  if (!status.ready) return <div className="p-3"><Missing status={status} /></div>;
   const fail = (e) => setError(e.message);
   // The chosen (or new) emulator in this panel, the same tab; then it starts here.
   const showHere = (avd, title) => stellar.setInstance?.({ instance: avd, props: { avd }, title });
@@ -131,7 +135,7 @@ function EmulatorScreen({ avd }) {
 
   if (bridgeError) return <Empty>{bridgeError}</Empty>;
   if (!online || !status) return null;
-  if (!status.ready) return <Missing status={status} />;
+  if (!status.ready) return <div className="p-3"><Missing status={status} /></div>;
 
   const live = isLive(online, status);
   const busy = status.busy ?? (starting ? 'starting' : null);
@@ -172,7 +176,8 @@ function EmulatorScreen({ avd }) {
     <div className="relative flex min-w-0 flex-1 flex-col">
         {!showLog && <div className="absolute top-2 right-2 z-10">{logToggle}</div>}
       <DeviceScreen
-        {...screenShape(known?.kind, screen)}
+        device={DEVICE_OF[known?.kind]}
+        onButton={live ? (name) => call('/key', { avd, key: SIDE_KEY[name] }).catch(fail) : undefined}
         src={live ? `${streamUrl(avd, status.stream)}&c=${connection}` : null}
         screen={screen}
         onTouch={live ? (phase, point) => call('/touch', { avd, phase, ...point }) : undefined}

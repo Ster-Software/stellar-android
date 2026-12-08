@@ -156,14 +156,6 @@ test('Android versions to download: Google Play first, newest release per versio
   ]);
 });
 
-test('the screen\'s shape per kind of device: tablet corners in dp, a TV square, a round watch a circle', async () => {
-  const { screenShape } = await import('../panels/emulator/shape.js');
-  assert.deepEqual(screenShape('phone', { width: 1080, height: 2400, density: 420 }), {});
-  assert.deepEqual(screenShape('tablet', { width: 2560, height: 1600, density: 320 }), { radius: 36, bezel: 28 });
-  assert.equal(screenShape('tv', { width: 1920, height: 1080 }).radius, 0);
-  assert.equal(screenShape('wear', { width: 454, height: 454, circular: true }).radius, 227);
-});
-
 test('logcat lines: their level from the threadtime format', async () => {
   const { parseLine } = await import('../lib/emulator/logcat.mjs');
   assert.equal(parseLine('12-01 11:40:02.123  1234  1250 E AndroidRuntime: FATAL EXCEPTION: main').level, 'E');

@@ -40,8 +40,8 @@ function AvdRow({ avd, state, onOpen, onToggle, onMenu }) {
         </span>
         <span className="shrink-0 text-xs tabular-nums">{bytes(avd.bytes)}</span>
       </ListRow>
-      {busy ? <IconButton size="sm" icon="LoaderRing" iconSize={14} className="[&_svg]:animate-spin" title={t(`emu.${state}`)} tooltip={false} disabled />
-        : <IconButton size="sm" icon={state === 'on' ? 'Stop' : 'Play'} iconSize={14} title={t(state === 'on' ? 'emu.shutdown' : 'emu.boot')} tooltip={false} onClick={onToggle} />}
+      {busy ? <IconButton size="sm" icon="LoaderRing" className="[&_svg]:animate-spin" title={t(`emu.${state}`)} tooltip={false} disabled />
+        : <IconButton size="sm" icon={state === 'on' ? 'Stop' : 'Play'} title={t(state === 'on' ? 'emu.shutdown' : 'emu.boot')} tooltip={false} onClick={onToggle} />}
     </div>
   );
 }

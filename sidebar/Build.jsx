@@ -57,7 +57,7 @@ export function useBuildSection() {
     id: 'build',
     title: t('build'),
     weight: 2,
-    actions: gradle && <IconButton size="sm" icon="ExternalLink" iconSize={12} title={t('openStudio')} tooltip={false} onClick={() => extension.call('open', { project: project.id }).catch(failed(t('openStudio')))} />,
+    actions: gradle && <IconButton size="sm" icon="ExternalLink" title={t('openStudio')} tooltip={false} onClick={() => extension.call('open', { project: project.id }).catch(failed(t('openStudio')))} />,
     children: (
       <div className="pt-1">
         <div className="flex shrink-0 items-center gap-2.5 pt-1.5 pb-2.5 [&>div]:min-w-0 [&>div]:flex-1">
@@ -84,7 +84,7 @@ export function useBuildSection() {
             <Select label={t('variant')} block value={variant} onChange={(value) => choose({ variant: value })}
               options={module.variants.map((v) => ({ value: v, label: v }))} />
           </Field>
-          <Field label={<>{t('device')} <IconButton size="sm" icon="RotateCw" iconSize={11} title={t('refreshDevices')} tooltip={false} onClick={devices.reload} /></>}>
+          <Field label={<>{t('device')} <IconButton size="sm" icon="RotateCw" title={t('refreshDevices')} tooltip={false} onClick={devices.reload} /></>}>
             {online.length ? (
               <Select label={t('device')} block value={device.serial} onChange={(value) => choose({ device: value })}
                 options={[
